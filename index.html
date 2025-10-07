@@ -16,7 +16,12 @@
             url : urlapi,
             method : "GET",
             success : function(cuaca){
-                console.log(cuaca);   
+                console.log(cuaca); 
+                const v = document.getElementById("tampilan");  
+                const l = document.getElementById("lokasi");
+                let suhu = data.current.temp_c;
+                let lokasi = data.location.name;
+                
             },
             fail : function(error){
                 console.log("error");
