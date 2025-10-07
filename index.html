@@ -1,161 +1,71 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>WeatherAPI - Cek Lokasi</title>
+  <meta charset="utf-8">
+  <title>WeatherAPI - Pilih Lokasi</title>
   <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#0f172a; color:#e6eef8; padding:24px; }
-    .container{ max-width:720px; margin:24px auto; background:#0b1220; padding:20px; border-radius:12px; box-shadow: 0 6px 20px rgba(2,6,23,0.6); }
-    h1{ font-size:20px; margin:0 0 12px; }
-    label{ display:block; margin-top:12px; font-size:13px; color:#bcd0ea; }
-    input[type="text"]{ width:100%; padding:10px 12px; margin-top:6px; border-radius:8px; border:1px solid #243044; background:#071021; color:#e6eef8; }
-    button{ margin-top:14px; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; background:#2563eb; color:white; font-weight:600; }
-    .result{ margin-top:18px; background:#07162b; padding:14px; border-radius:10px; border:1px solid #123; }
-    .row{ display:flex; gap:12px; flex-wrap:wrap; }
-    .field{ flex:1 1 48%; min-width:180px; margin-top:8px; }
-    .labelSmall{ font-size:12px; color:#9fb4da; }
-    .value{ margin-top:6px; font-weight:600; color:#eaf3ff; }
-    .note{ margin-top:10px; color:#9fb4da; font-size:12px; }
-    .error{ color:#ffb4b4; margin-top:10px; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+    .container { max-width: 600px; margin: auto; background: #111827; padding: 20px; border-radius: 12px; }
+    select, button { width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px; border: none; }
+    button { background: #2563eb; color: white; font-weight: bold; cursor: pointer; }
+    .result { margin-top: 20px; background: #1e293b; padding: 14px; border-radius: 10px; }
+    .field { margin: 8px 0; }
+    .label { color: #94a3b8; font-size: 13px; }
+    .value { font-weight: bold; color: #f1f5f9; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Weather API — Ambil Data Lokasi</h1>
+    <h2>Cek Cuaca Berdasarkan Kota</h2>
 
-    <label for="lokasiInput">Lokasi (nama kota / alamat / kode pos)</label>
-    <input id="lokasiInput" type="text" placeholder="Contoh: Jakarta, Bandung, 10110..." value="Jakarta">
+    <label for="lokasi">Pilih Lokasi:</label>
+    <select id="lokasi">
+      <option value="Jakarta">Jakarta</option>
+      <option value="Bandung">Bandung</option>
+      <option value="Surabaya">Surabaya</option>
+      <option value="Yogyakarta">Yogyakarta</option>
+      <option value="Medan">Medan</option>
+    </select>
 
-    <div style="display:flex; gap:10px;">
-      <button id="btnCari">Cek Cuaca</button>
-      <button id="btnClear" style="background:#64748b">Clear</button>
-    </div>
+    <button id="btnCek">Cek Cuaca</button>
 
     <div id="hasil" class="result" style="display:none;">
-      <div class="row">
-        <div class="field">
-          <div class="labelSmall">Nama Lokasi (city)</div>
-          <div id="out-nama" class="value">-</div>
-        </div>
-        <div class="field">
-          <div class="labelSmall">Negara</div>
-          <div id="out-negara" class="value">-</div>
-        </div>
-        <div class="field">
-          <div class="labelSmall">Provinsi / Region</div>
-          <div id="out-provinsi" class="value">-</div>
-        </div>
-        <div class="field">
-          <div class="labelSmall">Kecamatan (via reverse-geocode)</div>
-          <div id="out-kecamatan" class="value">-</div>
-        </div>
-        <div class="field">
-          <div class="labelSmall">Suhu (°C)</div>
-          <div id="out-suhu" class="value">-</div>
-        </div>
-        <div class="field">
-          <div class="labelSmall">Latitude</div>
-          <div id="out-lat" class="value">-</div>
-        </div>
-        <div class="field">
-          <div class="labelSmall">Longitude</div>
-          <div id="out-lon" class="value">-</div>
-        </div>
-      </div>
-
-      <div id="message" class="note"></div>
-      <div id="errorMsg" class="error"></div>
-    </div>
-
-    <div id="hint" class="note">
-      Ganti <code>YOUR_WEATHERAPI_KEY</code> pada kode JS dengan API key WeatherAPI kamu.
+      <h3 id="nama">-</h3>
+      <div class="field"><span class="label">Negara:</span> <span class="value" id="negara">-</span></div>
+      <div class="field"><span class="label">Provinsi:</span> <span class="value" id="provinsi">-</span></div>
+      <div class="field"><span class="label">Suhu (°C):</span> <span class="value" id="suhu">-</span></div>
+      <div class="field"><span class="label">Latitude:</span> <span class="value" id="lat">-</span></div>
+      <div class="field"><span class="label">Longitude:</span> <span class="value" id="lon">-</span></div>
+      <div class="field"><span class="label">Kondisi:</span> <span class="value" id="kondisi">-</span></div>
+      <img id="ikon" src="" alt="" />
     </div>
   </div>
 
 <script>
-  // ===== Ubah ini dengan API Key WeatherAPI kamu =====
+  // Ganti API key dengan milik kamu
   const WEATHERAPI_KEY = "842568cbabf44cd2be920726250710";
 
-
-  const btnCari = document.getElementById("btnCari");
-  const btnClear = document.getElementById("btnClear");
-  const lokasiInput = document.getElementById("lokasiInput");
-  const hasilDiv = document.getElementById("hasil");
-  const errDiv = document.getElementById("errorMsg");
-  const messageDiv = document.getElementById("message");
-
-  function setField(id, text){ document.getElementById(id).textContent = text ?? "-"; }
-
-  btnCari.addEventListener("click", async () => {
-    errDiv.textContent = "";
-    messageDiv.textContent = "";
-    hasilDiv.style.display = "none";
-
-    const q = lokasiInput.value.trim();
-    if(!q){ errDiv.textContent = "Isi lokasi terlebih dahulu."; return; }
+  document.getElementById("btnCek").addEventListener("click", async () => {
+    const lokasi = document.getElementById("lokasi").value;
+    const url = `https://api.weatherapi.com/v1/current.json?key=${WEATHERAPI_KEY}&q=${encodeURIComponent(lokasi)}&aqi=no`;
 
     try {
-      messageDiv.textContent = "Mengambil data cuaca...";
-      // ===== WeatherAPI current.json endpoint =====
-      const weatherUrl = `https://api.weatherapi.com/v1/current.json?key=${encodeURIComponent(WEATHERAPI_KEY)}&q=${encodeURIComponent(q)}&aqi=no`;
-      const res = await fetch(weatherUrl);
-      if(!res.ok){
-        const text = await res.text();
-        throw new Error(`WeatherAPI error: ${res.status} ${res.statusText} — ${text}`);
-      }
+      const res = await fetch(url);
       const data = await res.json();
-      // Ambil field penting
-      const loc = data.location || {};
-      const cur = data.current || {};
 
-      setField("out-nama", loc.name ?? "-");
-      setField("out-negara", loc.country ?? "-");
-      setField("out-provinsi", loc.region ?? "-");
-      setField("out-suhu", (cur.temp_c !== undefined) ? `${cur.temp_c} °C` : "-");
-      setField("out-lat", loc.lat ?? "-");
-      setField("out-lon", loc.lon ?? "-");
-
-      hasilDiv.style.display = "";
-
-      // ===== Reverse geocoding ke Nominatim untuk coba dapat 'kecamatan' =====
-      if(loc.lat !== undefined && loc.lon !== undefined){
-        messageDiv.textContent = "Mencari kecamatan via reverse-geocoding...";
-        try {
-          const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${loc.lat}&lon=${loc.lon}&zoom=18&addressdetails=1`;
-          // Sertakan header 'Accept' agar lebih aman
-          const res2 = await fetch(nominatimUrl, {
-            headers: {
-              "Accept": "application/json"
-            }
-          });
-          if(!res2.ok) throw new Error("Gagal reverse-geocode");
-          const geo = await res2.json();
-          const addr = geo.address || {};
-          // Coba ambil field yang mungkin merepresentasikan 'kecamatan'
-          const kecamatan = addr.city_district || addr.suburb || addr.county || addr.village || addr.town || addr.hamlet || "-";
-          setField("out-kecamatan", kecamatan);
-          messageDiv.textContent = "Selesai.";
-        } catch (e) {
-          // jika gagal, tetap tampilkan '-'
-          setField("out-kecamatan", "-");
-          messageDiv.textContent = "Tidak dapat menemukan kecamatan (reverse-geocode gagal).";
-        }
-      } else {
-        setField("out-kecamatan", "-");
-      }
-
-    } catch (err) {
-      console.error(err);
-      errDiv.textContent = err.message || "Terjadi kesalahan.";
+      document.getElementById("hasil").style.display = "block";
+      document.getElementById("nama").textContent = data.location.name;
+      document.getElementById("negara").textContent = data.location.country;
+      document.getElementById("provinsi").textContent = data.location.region;
+      document.getElementById("suhu").textContent = data.current.temp_c;
+      document.getElementById("lat").textContent = data.location.lat;
+      document.getElementById("lon").textContent = data.location.lon;
+      document.getElementById("kondisi").textContent = data.current.condition.text;
+      document.getElementById("ikon").src = "https:" + data.current.condition.icon;
+    } catch (error) {
+      alert("Gagal mengambil data cuaca!");
+      console.error(error);
     }
-  });
-
-  btnClear.addEventListener("click", () => {
-    lokasiInput.value = "";
-    hasilDiv.style.display = "none";
-    errDiv.textContent = "";
-    messageDiv.textContent = "";
   });
 </script>
 </body>
